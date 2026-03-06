@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Login Quiz</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+        .container { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.1); width: 100%; max-width: 400px; text-align: center; }
+        h2 { color: #333; margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; box-sizing: border-box; font-size: 16px; }
+        .btn { width: 100%; padding: 12px; background-color: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 16px; font-weight: bold; transition: background 0.3s; }
+        .btn:hover { background-color: #0056b3; }
+        #quiz-area { display: none; max-width: 600px; width: 90%; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .question { text-align: left; margin-bottom: 20px; padding: 15px; border-bottom: 1px solid #eee; }
+        .error { color: #dc3545; font-size: 14px; margin-top: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="login-box">
+        <h2>छात्र लॉगिन</h2>
+        <input type="text" id="userName" placeholder="अपना पूरा नाम लिखें">
+        <input type="text" id="rollNumber" placeholder="रोल नंबर डालें (जैसे: 45)">
+        <button class="btn" onclick="loginUser()">क्विज़ शुरू करें</button>
+        <p class="error" id="error-msg">❌ गलत नाम या रोल नंबर!</p>
+    </div>
+
+    <div id="quiz-area">
+        <h2 id="welcome-msg"></h2>
+        <div id="questions-container">
+            </div>
+        <button class="btn" onclick="submitQuiz()">रिजल्ट देखें</button>
+    </div>
+
+    <script>
+        // 🔐 यहाँ छात्रों का डेटा सेव करें (नाम और रोल नंबर)
+        const studentDatabase = [
+            { name: "Rousan", roll: "45" },
+            { name: "Amit", roll: "101" },
+            { name: "Sita", roll: "102" },
+            { name: "kartik",roll:"103"},
+            { name: "yuvraj",roll:"104"},
+            {name:"shivam",roll:"105"},
+            { name:"suraj",roll:"106"},
+            { name:"sonu", roll:"107"},
+            {name: "sunny",roll:"108"},
+            {name: "neraj ",roll:"109"}
+            {name: "rakesh",roll:"110"}
+        ];
+
+        // 📝 आपके 10 GK प्रश्न
+        const sscCurrentAffairs = [
+  {
+    question: "Which country is hosting the G20 Summit in 2025?",
+    options: ["India", "Brazil", "South Africa", "USA"],
+    answer: "South Africa",
+    explanation: "South Africa holds the G20 presidency in 2025, taking over the leadership from Brazil."
+  },
+  {
+    question: "Who has been appointed as the Chairman of the 16th Finance Commission of India?",
+    options: ["Raghuram Rajan", "Arvind Panagariya", "Urjit Patel", "N.K. Singh"],
+    answer: "Arvind Panagariya",
+    explanation: "Former NITI Aayog vice-chairman Arvind Panagariya was appointed by the government to lead the 16th Finance Commission."
+  },
+  {
+    question: "Which state became the first in India to pass the Uniform Civil Code (UCC) bill?",
+    options: ["Gujarat", "Assam", "Uttarakhand", "Uttar Pradesh"],
+    answer: "Uttarakhand",
+    explanation: "Uttarakhand became the first state in independent India to pass the Uniform Civil Code bill in its legislative assembly."
+  },
+  {
+    question: "When is 'National Space Day' celebrated in India?",
+    options: ["August 23", "July 14", "September 5", "October 15"],
+    answer: "August 23",
+    explanation: "August 23 was declared National Space Day to commemorate the successful landing of the Chandrayaan-3 mission on the moon."
+  },
+  {
+    question: "Which countries will co-host the FIFA World Cup 2026?",
+    options: ["Spain, Portugal, Morocco", "USA, Canada, Mexico", "Argentina, Uruguay, Paraguay", "Japan, South Korea"],
+    answer: "USA, Canada, Mexico",
+    explanation: "The 2026 FIFA World Cup will be the first to be jointly hosted by three nations: the United States, Canada, and Mexico."
+  },
+  {
+    question: "What is the name of India's longest sea bridge inaugurated recently?",
+    options: ["Bandra-Worli Sea Link", "Atal Setu", "Bhupen Hazarika Setu", "Pamban Bridge"],
+    answer: "Atal Setu",
+    explanation: "The Mumbai Trans Harbour Link (MTHL), officially named Atal Bihari Vajpayee Sewri-Nhava Sheva Atal Setu, is India's longest sea bridge."
+  },
+  {
+    question: "Which country will host the UN Climate Change Conference (COP30) in 2025?",
+    options: ["UAE", "Azerbaijan", "Brazil", "India"],
+    answer: "Brazil",
+    explanation: "The UN Climate Change Conference COP30 is scheduled to be held in Belém, Brazil in 2025."
+  },
+  {
+    question: "Who is the current Chief of Defence Staff (CDS) of India?",
+    options: ["General Manoj Pande", "General Anil Chauhan", "Admiral R Hari Kumar", "Air Chief Marshal VR Chaudhari"],
+    answer: "General Anil Chauhan",
+    explanation: "General Anil Chauhan is serving as the second Chief of Defence Staff of India, succeeding the late General Bipin Rawat."
+  },
+  {
+    question: "Which country is chairing the ASEAN Summit in 2025?",
+    options: ["Indonesia", "Thailand", "Malaysia", "Vietnam"],
+    answer: "Malaysia",
+    explanation: "Malaysia assumed the chairmanship of the Association of Southeast Asian Nations (ASEAN) for the year 2025."
+  },
+  {
+    question: "Where will the 2028 Summer Olympics be held?",
+    options: ["Paris", "Los Angeles", "Brisbane", "Tokyo"],
+    answer: "Los Angeles",
+    explanation: "The 2028 Summer Olympic Games are officially scheduled to take place in Los Angeles, California, USA."
+  },
+  {
+    question: "Which city is known as the first Solar City of India?",
+    options: ["Indore", "Surat", "Sanchi", "Pune"],
+    answer: "Sanchi",
+    explanation: "Sanchi, a world heritage site in Madhya Pradesh, was inaugurated as India's first solar city."
+  },
+  {
+    question: "Which country is the host for the ICC Women's ODI World Cup 2025?",
+    options: ["Australia", "England", "India", "New Zealand"],
+    answer: "India",
+    explanation: "India is the designated host for the 2025 ICC Women's Cricket World Cup."
+  },
+  {
+    question: "Who is the present CEO of NITI Aayog?",
+    options: ["Amitabh Kant", "B.V.R. Subrahmanyam", "Suman Bery", "Parameswaran Iyer"],
+    answer: "B.V.R. Subrahmanyam",
+    explanation: "B.V.R. Subrahmanyam succeeded Parameswaran Iyer to become the Chief Executive Officer (CEO) of NITI Aayog."
+  },
+  {
+    question: "Where will the 2026 Winter Olympics be hosted?",
+    options: ["Beijing, China", "Milan and Cortina, Italy", "Vancouver, Canada", "Pyeongchang, South Korea"],
+    answer: "Milan and Cortina, Italy",
+    explanation: "The 2026 Winter Olympics will be held in the Italian cities of Milan and Cortina d'Ampezzo."
+  },
+  {
+    question: "Which country is hosting the BRICS Summit in 2025?",
+    options: ["Russia", "China", "South Africa", "Brazil"],
+    answer: "Brazil",
+    explanation: "Brazil holds the BRICS presidency for 2025 and is hosting the annual summit."
+  },
+  {
+    question: "What was the theme of India's G20 Presidency?",
+    options: ["Recover Together, Recover Stronger", "Vasudhaiva Kutumbakam", "Building a Fair World", "Global Harmony"],
+    answer: "Vasudhaiva Kutumbakam",
+    explanation: "The theme 'Vasudhaiva Kutumbakam' translates to 'One Earth, One Family, One Future'."
+  },
+  {
+    question: "Project 75 of the Indian Navy is related to the construction of what?",
+    options: ["Aircraft Carriers", "Nuclear Submarines", "Scorpene-class Submarines", "Destroyers"],
+    answer: "Scorpene-class Submarines",
+    explanation: "Project 75 involves building six Scorpene-class attack submarines for the Indian Navy in collaboration with France."
+  },
+  {
+    question: "Joint Military Exercise 'Mitra Shakti' is conducted between India and which country?",
+    options: ["Nepal", "Bangladesh", "Sri Lanka", "Maldives"],
+    answer: "Sri Lanka",
+    explanation: "Mitra Shakti is a bilateral joint military exercise held between the armies of India and Sri Lanka."
+  },
+  {
+    question: "Which team won the ICC Men's T20 World Cup in 2024?",
+    options: ["South Africa", "Australia", "England", "India"],
+    answer: "India",
+    explanation: "India won the 2024 ICC Men's T20 World Cup by defeating South Africa in a thrilling final in Barbados."
+  },
+  {
+    question: "What is the destination of ISRO's Aditya-L1 mission?",
+    options: ["Moon's South Pole", "Mars Orbit", "Lagrange Point 1", "Venus Orbit"],
+    answer: "Lagrange Point 1",
+    explanation: "Aditya-L1 is India's first solar observatory mission, placed in a halo orbit around Lagrange Point 1 (L1) of the Sun-Earth system."
+  }
+];
+
+// उदाहरण: प्रश्न और उसका स्पष्टीकरण कैसे एक्सेस करें
+// console.log("Answer: " + sscCurrentAffairs[0].answer);
+// console.log("Explanation: " + sscCurrentAffairs[0].explanation);;
+
+        function loginUser() {
+            const inputName = document.getElementById('userName').value.trim();
+            const inputRoll = document.getElementById('rollNumber').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+
+            // चेक करें कि नाम और रोल नंबर मैच कर रहा है या नहीं
+            const user = studentDatabase.find(s => s.name.toLowerCase() === inputName.toLowerCase() && s.roll === inputRoll);
+
+            if (user) {
+                document.getElementById('login-box').style.display = "none";
+                document.getElementById('quiz-area').style.display = "block";
+                document.getElementById('welcome-msg').innerText = `स्वागत है, ${user.name}!`;
+                loadQuestions();
+            } else {
+                errorMsg.style.display = "block";
+                errorMsg.innerText = "❌ लॉगिन फेल! कृपया सही नाम और रोल नंबर डालें।";
+            }
+        }
+
+        function loadQuestions() {
+            const container = document.getElementById('questions-container');
+            let html = "";
+            quizData.forEach((data, index) => {
+                html += `
+                    <div class="question">
+                        <p><b>Q${index + 1}. ${data.q}</b></p>
+                        ${data.a.map(opt => `<label style="display:block;"><input type="radio" name="q${index}" value="${opt}"> ${opt}</label>`).join('')}
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            quizData.forEach((data, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                if (selected && selected.value === data.correct) {
+                    score++;
+                }
+            });
+            alert(`आपका स्कोर: ${score} / ${quizData.length}`);
+        }
+    </script>
+</body>
+</html>
